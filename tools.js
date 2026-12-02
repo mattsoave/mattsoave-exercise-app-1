@@ -32,6 +32,9 @@
     const m = Math.floor(s / 60), r = s - 60 * m;
     return `${m}:${String(Math.floor(r)).padStart(2, '0')}` + (tenths ? `.${Math.floor((r % 1) * 10)}` : '');
   };
+  // Countdowns round up, so the clock shows 1:00 when a round starts, 0:01 during its last second, and 0:00 only when
+  // time is up. The stopwatch counts up and keeps rounding down. The small offset keeps float noise (59.0000001) from rounding up.
+  const fmtDown = (s) => fmt(Math.ceil(s - 1e-6));
   const countdownBeeps = (s) => [[s - 3, TONE.tick, 0.12], [s - 2, TONE.tick, 0.12], [s - 1, TONE.tick, 0.12], [s, TONE.go, 0.3]];
 
   // Each mode returns { beeps(from, to) -> [[time, freq, dur]], show(now) -> [clock, status, done] }. `s` is when counting starts.
@@ -60,12 +63,12 @@
       return {
         beeps: (a, b) => list.filter(([t]) => t >= a && t < b),
         show: (now) => {
-          if (now < s) return [fmt(hold > 0 ? hold : len), `Starting in ${Math.ceil(s - now)}`];
+          if (now < s) return [fmtDown(hold > 0 ? hold : len), `Starting in ${Math.ceil(s - now)}`];
           const k = Math.floor((now - s) / len);
           if (k >= rounds) return [fmt(0), `Done: ${rounds} rounds`, true];
           const into = now - s - k * len;
-          if (hold > 0) return into < hold ? [fmt(hold - into), `Round ${k + 1} of ${rounds}: hold`] : [fmt(len - into), `Round ${k + 1} of ${rounds}: rest`];
-          return [fmt(len - into), `Round ${k + 1} of ${rounds}`];
+          if (hold > 0) return into < hold ? [fmtDown(hold - into), `Round ${k + 1} of ${rounds}: hold`] : [fmtDown(len - into), `Round ${k + 1} of ${rounds}: rest`];
+          return [fmtDown(len - into), `Round ${k + 1} of ${rounds}`];
         },
       };
     },
@@ -78,7 +81,11 @@
           const out = countdownBeeps(s).slice(0, 3).filter(([t]) => t >= a && t < b);
           for (let n = Math.max(0, Math.floor((a - s) / cycle)); s + n * cycle < b; n++) {
             let t = s + n * cycle;
-            for (const [, d, f] of phases) { if (t >= a && t < b) out.push([t, f, 0.15]); t += d; }
+            // One beep each second of a phase, in that phase's tone: 1/0/3/1 beeps up, down, down, down, hold.
+            for (const [, d, f] of phases) {
+              for (let j = 0; j < d - 1e-6; j++) { const at = t + j; if (at >= a && at < b) out.push([at, f, 0.15]); }
+              t += d;
+            }
           }
           return out;
         },
@@ -151,12 +158,12 @@
     const m = $('toolMode').value;
     $('emomInputs').hidden = m !== 'emom';
     $('tempoInputs').hidden = m !== 'tempo';
-    $('tClock').textContent = m === 'emom' ? fmt(num('emomHold', 0) > 0 ? num('emomHold', 0) : num('emomSecs', 60)) : m === 'tempo' ? 'Ready' : fmt(swElapsed, true);
+    $('tClock').textContent = m === 'emom' ? fmtDown(num('emomHold', 0) > 0 ? num('emomHold', 0) : num('emomSecs', 60)) : m === 'tempo' ? 'Ready' : fmt(swElapsed, true);
     $('tStatus').innerHTML = '&nbsp;';
     $('tHint').textContent = {
       stopwatch: 'Counts up after a 3-second countdown. Stop pauses it; Start resumes after another countdown.',
       emom: 'Beeps at the start of each round, with three short beeps before it. With a hold time, a low beep ends each hold and the rest of the round is rest. A long low beep ends the last round.',
-      tempo: 'A different tone starts each phase: high for up, low for down. Set a phase to 0 to skip it.',
+      tempo: 'Beeps every second, in a different tone for each phase: high for up, low for down. Set a phase to 0 to skip it.',
     }[m] + ' Keep the app open and the screen on; Android may stop the beeps if you switch apps.';
   }
 

@@ -123,7 +123,7 @@
   .hist th.num { padding-right:8px; }
   .hist th:first-child { border-radius:8px 0 0 8px; }
   .hist th:last-child { border-radius:0 8px 8px 0; }
-  .hist tbody + tbody tr:first-child th { border-top:12px solid var(--md-sys-color-surface-container); } /* gap between days */
+  .hist td.gap { height:12px; padding:0; border:0; } /* space between days; a border here would square off the header's rounded corners */
   .hist td { padding:5px 8px 5px 0; vertical-align:top; color:var(--md-sys-color-on-surface); border-bottom:1px solid var(--md-sys-color-surface-variant); }
   .hist td.detail { color:var(--md-sys-color-on-surface-variant); }
   .hist .num { text-align:right; padding-right:0; white-space:nowrap; font-variant-numeric:tabular-nums; }

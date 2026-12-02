@@ -1,4 +1,4 @@
-const VERSION = 18;
+const VERSION = 19;
 const $ = (id) => document.getElementById(id);
 
 // Segmented button sets have no .value, so give each one a value (the selected button's data-value) and a change event.
@@ -187,7 +187,7 @@ function renderHistory() {
   }
   const dates = [...byDay.keys()].sort().reverse();
   const shown = dates.slice(0, historyDays);
-  $('history').innerHTML = shown.length ? `<table class="hist md-typescale-body-medium">${shown.map((date) => {
+  $('history').innerHTML = shown.length ? `<table class="hist md-typescale-body-medium">${shown.map((date, di) => {
     const groups = byDay.get(date);
     const total = groups.reduce((a, g) => a + g.credit, 0);
     // Runs, walks, and sets in the order they were logged.
@@ -195,7 +195,7 @@ function renderHistory() {
       ? g.segList.map((s) => ({ ...s, tag: 'cardio', detail: cardioDetail(s) }))
       : g.setList.map((s) => ({ ...s, detail: setDetail(s) })))).sort((a, b) => a.row - b.row);
     const label = new Date(`${date}T12:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-    return `<tbody><tr><th colspan="2">${label}<span class="md-typescale-body-small"> &middot; ${groups.map((g) => `${g.kind === 'cardio' ? 'cardio' : g.tag} ${f1(g.credit)}`).join(', ')}</span></th><th class="num">${total.toFixed(2)}</th></tr>` +
+    return `<tbody>${di ? '<tr><td class="gap" colspan="3"></td></tr>' : ''}<tr><th colspan="2">${label}<span class="md-typescale-body-small"> &middot; ${groups.map((g) => `${g.kind === 'cardio' ? 'cardio' : g.tag} ${f1(g.credit)}`).join(', ')}</span></th><th class="num">${total.toFixed(2)}</th></tr>` +
       rows.map((s) => `<tr><td><span class="dot c-${s.tag}"></span>${escapeHtml(s.exercise)}</td><td class="detail">${escapeHtml(s.detail)}</td><td class="num">${s.credit.toFixed(2)}</td></tr>`).join('') + '</tbody>';
   }).join('')}</table>` : '<p class="hint md-typescale-body-medium">Nothing logged yet.</p>';
   $('historyMore').hidden = dates.length <= historyDays;
