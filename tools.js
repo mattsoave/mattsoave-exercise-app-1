@@ -73,7 +73,7 @@
       };
     },
     tempo(s) {
-      const phases = [['Up', num('tUp', 1), TONE.up], ['Pause', num('tTop', 0), TONE.top], ['Down', num('tDown', 3), TONE.down], ['Hold', num('tBottom', 1), TONE.bottom]]
+      const phases = [['Up', num('tUp', 1), TONE.up], ['Pause', num('tTop', 0), TONE.top], ['Down', num('tDown', 2), TONE.down], ['Hold', num('tBottom', 1), TONE.bottom]]
         .filter((p) => p[1] > 0);
       const cycle = phases.reduce((a, p) => a + p[1], 0) || 1;
       return {
