@@ -1,4 +1,4 @@
-const VERSION = 20;
+const VERSION = 21;
 const $ = (id) => document.getElementById(id);
 
 // Segmented button sets have no .value, so give each one a value (the selected button's data-value) and a change event.
@@ -440,7 +440,11 @@ function renderWeight() {
   svg.innerHTML = out;
 }
 
-$('wRange').addEventListener('change', renderWeight);
+$('wRange').addEventListener('change', () => {
+  const range = Weight.RANGES.find((r) => r.key === $('wRange').value);
+  $('wSpan').value = String((range && range.span) || Weight.DEFAULTS.span);
+  renderWeight();
+});
 $('decayView').value = localStorage.getItem('decayView') || 'one';
 $('decayView').addEventListener('change', () => { localStorage.setItem('decayView', $('decayView').value); if (result) renderDecay(); });
 $('decayRange').value = localStorage.getItem('decayRange') || '1m';

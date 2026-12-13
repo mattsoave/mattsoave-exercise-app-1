@@ -5,17 +5,18 @@
 
   // Every tunable number lives here.
   const DEFAULTS = {
-    span: 0.40,        // LOESS bandwidth: fraction of the visible readings used in each local fit.
+    span: 0.40,        // LOESS bandwidth: fraction of the visible readings used in each local fit. Fallback when a range has no span.
     degree: 2,         // LOESS polynomial degree (1 or 2).
     defaultRange: '3m',
   };
 
   // Date ranges offered on the page. `months` counts back from today.
+  // `span` is the default bandwidth for that range; picking a range resets the slider to it.
   const RANGES = [
-    { key: '1y', label: 'Last year', months: 12 },
-    { key: '6m', label: 'Last 6 months', months: 6 },
-    { key: '3m', label: 'Last 3 months', months: 3 },
-    { key: '1m', label: 'Last month', months: 1 },
+    { key: '1y', label: 'Last year', months: 12, span: 0.25 },
+    { key: '6m', label: 'Last 6 months', months: 6, span: 0.30 },
+    { key: '3m', label: 'Last 3 months', months: 3, span: 0.40 },
+    { key: '1m', label: 'Last month', months: 1, span: 0.75 },
   ];
 
   // True if the CSV looks like a FitNotes body tracker export (has a Measurement column).
